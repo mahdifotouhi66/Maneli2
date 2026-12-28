@@ -1,0 +1,21 @@
+name: Build APK
+on: [push, workflow_dispatch]
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: unzip -qo "$(ls *.zip | head -1)"
+      - run: sed -i 's/minSdk 24/minSdk 21/' app/build.gradle
+        working-directory: Maneli-Princess
+      - run: sh gradlew assembleDebug
+        working-directory: Maneli-Princess
+      - run: cp Maneli-Princess/app/build/outputs/apk/debug/app-debug.apk Maneli-Princess.apk
+      - uses: actions/upload-artifact@v7
+        with:
+          path: Maneli-Princess.apk
+          archive: false
